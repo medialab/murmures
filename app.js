@@ -196,6 +196,7 @@ function mainReducer(state = initialState, action) {
     case PRESS_DELETE:
       if (newState.phoneMode === PHONE_MODES.RECORDING && newState.activeRecordingFolderName) {
         newState.phoneStatus = PHONE_STATUSES.DELETING;
+        newState.activeRecordingFolderName = undefined;
       }
       return newState;
     case SET_PHONE_MODE:

@@ -1,8 +1,8 @@
-
 * {
   box-sizing: border-box;
 }
-.buttons-container {
+
+.rows-container {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -11,14 +11,50 @@
   width: 100%;
   height: 100%;
   display: flex;
+  flex-flow: column nowrap;
+  justify-content: stretch;
+  flex-direction: reverse;
+}
+
+.row {
+  display: flex;
   flex-flow: row wrap;
   justify-content: stretch;
+  overflow: hidden;
+  transition: .5s ease all;
+  max-height: 100vh;
 }
-.buttons-container button {
+.hangup-row {
+  flex: 1;
+  background: #9cacc0;
+  color: black;
+
+}
+.hangup-row.is-active {
+  flex: 1;
+  background: #267841;
+  color: white;
+}
+.hangup-row + .row {
+  flex: 3;
+}
+.hangup-row.is-active + .row {
+  max-height: 0vh;
+}
+
+.hangup-row button {
+  flex: 1;
+  height: 100%;
+}
+.hangup-row.is-active button {
+  color: white;
+}
+
+button {
   flex: 1;
   min-width: 49%;
   height: 50%;
-  font-size: 6em;
+  font-size: 8vh;
   display: flex;
   flex-flow: column nowrap;
   align-items: center;
@@ -26,31 +62,40 @@
   background: transparent;
   border: none;
   cursor: pointer;
+  border: 1px solid white;
 }
-.buttons-container button#play-btn,
-.buttons-container button#replay-btn {
+
+.hangup-row:not(.is-active) button {
+  font-size: 5vh;
+}
+button#play-btn,
+button#replay-btn {
   background: #8cbb53;
 }
-.buttons-container button#play-btn.is-active,
-.buttons-container button#replay-btn.is-active {
+
+button#play-btn.is-active,
+button#replay-btn.is-active {
   background: #267841;
 }
 
-.buttons-container button#rec-btn {
+button#rec-btn {
   background: #5380bb;
 }
-.buttons-container button#rec-btn.is-active {
+
+button#rec-btn.is-active {
   background: #2c4464;
 }
 
-.buttons-container button#del-btn {
+button#del-btn {
   background: #7f1520;
 }
-.buttons-container button.is-active {
+
+button.is-active {
   background: black;
   color: white;
 }
-.buttons-container button:disabled {
+
+button:disabled {
   opacity: .5;
   cursor: not-allowed;
 }

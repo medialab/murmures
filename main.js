@@ -124,11 +124,18 @@ app.use(express.static(path.join(__dirname, 'public')));
  * Retourne l'état courant de l'application.
  */
 app.get('/api/getState', (_request, response) => {
+  const state = store.getState();
+  // const { phoneIsActive, phoneMode, phoneStatus, listenedStoryId } = state;
   response.json({
-    ok: true, state: {
-      phoneMode: store.getState().phoneMode,
-      phoneStatus: store.getState().phoneStatus,
-    }
+    ok: true,
+    state,
+    // state: {
+    //   phoneIsActive,
+    //   phoneMode,
+    //   phoneStatus,
+    //   listenedStoryId,
+    //   lastestRecordedStoryId
+    // }
   })
   // response.json({ ok: true, state });
 });
@@ -143,7 +150,18 @@ app.get('/api/getState', (_request, response) => {
  */
 app.post('/api/sendAction', (request, response) => {
   const { type, payload = {} } = request.body ?? {};
-  store.dispatch({type})
+  const state = store.getState();
+  if (type === 'HANGON') {
+    if (state.phoneIsActive) {
+      console.log('ça raccroche');
+      store.dispatch({ type: SET_PHONE_IS_ACTIVE, payload: false });
+    } else {
+      console.log('ça décroche')
+      store.dispatch({ type: SET_PHONE_IS_ACTIVE, payload: true });
+    }
+  } else {
+    store.dispatch({ type })
+  }
   return response.json({ ok: true });
 });
 

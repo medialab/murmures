@@ -18,7 +18,7 @@ const defaultRenderState = {
   },
   replay: {
     id: 'replay',
-    text: 'Rejouer',
+    text: 'Réécouter',
     isActive: false,
     disabled: false,
   },
@@ -31,11 +31,31 @@ const defaultRenderState = {
 };
 
 function renderState(state) {
-  const { phoneMode, phoneStatus } = state;
+  if (!state) return;
+  const { phoneMode, phoneStatus, phoneIsActive, listenedStoryId, activeRecordingFolderName } = state;
   const btns = ['play', 'rec', 'replay', 'del'];
-  const renderState = { ...defaultRenderState };
+  const renderState = JSON.parse(JSON.stringify(defaultRenderState));
+  if (document.querySelector('.hangup-row')) {
+    if (phoneIsActive) {
+      if (document.querySelector('.hangup-row').classList.contains('is-active')) {
+        document.querySelector('.hangup-row').classList.toggle('is-active')
+      }
+      document.querySelector('.hangup-row .label-container').textContent = 'Raccrocher';
+    } else {
+      if (!document.querySelector('.hangup-row').classList.contains('is-active')) {
+        document.querySelector('.hangup-row').classList.toggle('is-active')
+      }
+      document.querySelector('.hangup-row .label-container').textContent = 'Décrocher';
+    }
+  }
+
+
   switch (phoneMode) {
     case 'RECORDING':
+      if (!activeRecordingFolderName) {
+        renderState.replay.disabled = true;
+        renderState.del.disabled = true;
+      }
       break;
     case 'PLAYING':
       renderState.replay.disabled = true;
@@ -45,31 +65,35 @@ function renderState(state) {
   switch (phoneStatus) {
     case 'PRE_LISTENING':
       renderState.play.isActive = true;
-      renderState.play.text = 'Lecture';
+      renderState.play.text = `Histoire n°${+listenedStoryId} <br/>(appuyez écouter pour une autre)`;
       break;
     case 'LISTENING':
       renderState.play.isActive = true;
-      renderState.play.text = 'Lecture';
+      renderState.play.text = `Histoire n°${+listenedStoryId} <br/>(appuyez écouter pour une autre)`;
       break;
     case 'POST_LISTENING':
       renderState.play.isActive = true;
-      renderState.play.text = 'Lecture';
+      renderState.play.text = `Histoire n°${+listenedStoryId} <br/>(appuyez écouter pour une autre)`;
       break;
 
     case 'PRE_RECORDING':
       renderState.rec.isActive = true;
-      renderState.rec.text = 'Votre attention svp';
+      renderState.rec.text = 'Explications avant de commencer';
+      renderState.play.text = 'Jouer plutôt une autre histoire';
       break;
     case 'RECORDING':
       renderState.rec.isActive = true;
-      renderState.rec.text = 'Enregistrement';
+      renderState.rec.text = 'Vous pouvez raconter<br/>Appuyer pour arrêter d\'enregistrer';
+      renderState.play.disabled = true;
       break;
     case 'PROCESSING_RECORDING':
       renderState.rec.isActive = true;
-      renderState.rec.text = 'Traitement';
+      renderState.rec.text = 'Transcription...';
+      renderState.play.disabled = true;
       break;
     case 'POST_RECORDING':
       renderState.rec.isActive = true;
+      renderState.rec.text = 'Nouvelle histoire';
       break;
 
     case 'RECORDING_IDLE':
@@ -89,7 +113,8 @@ function renderState(state) {
     default:
       break;
   }
-  Object.entries(renderState).forEach(([id, {text, isActive, disabled}]) => {
+  console.log(renderState)
+  Object.entries(renderState).forEach(([id, { text, isActive, disabled }]) => {
     const el = document.querySelector(`#${id}-btn`);
     if (el) {
       // disable
@@ -98,6 +123,7 @@ function renderState(state) {
       } else if (disabled && !el.disabled) {
         el.disabled = true;
       }
+
       // active
       if (isActive && !el.classList.contains('is-active')) {
         el.classList.toggle('is-active');
@@ -105,13 +131,13 @@ function renderState(state) {
         el.classList.toggle('is-active');
       }
       // text content
-      if (text !== el.querySelector('.label-container').textContent?.trim()) {
-        el.querySelector('.label-container').textContent = text;
+      if (text !== el.querySelector('.label-container').innerHTML?.trim()) {
+        el.querySelector('.label-container').innerHTML = text;
       }
     }
-    
+
   })
-  
+
 }
 
 function showError(message = '') {
@@ -130,11 +156,13 @@ async function requestJson(url, options = {}) {
 }
 
 async function getState() {
+  console.log('get state');
   try {
     showError();
     const data = await requestJson('/api/getState');
     renderState(data.state);
   } catch (error) {
+    console.log(error);
     showError(error.message);
   }
 }
@@ -157,14 +185,18 @@ async function sendAction(type, payload = {}) {
   }
 }
 
+// document.querySelector('#hangup').addEventListener('click', () => {
+
+// })
+
 document.querySelectorAll('[data-action]').forEach((button) => {
   button.addEventListener('click', () => {
-    console.log('pressed button', button.dataset.action)
     sendAction(button.dataset.action);
+    setTimeout(() => getState());
   });
 });
 
 getState();
 
 // Synchronisation périodique  avec le serveur.
-setInterval(getState, 5000);
+setInterval(getState, 2000);
