@@ -3,7 +3,11 @@ import fm from 'front-matter';
 import recorder from 'node-record-lpcm16';
 import colors from 'colors';
 import { getAudioDurationInSeconds } from 'get-audio-duration';
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+import { openBrowserInKioskMode } from './browser.js';
 import config from "./config.json" with {type: "json"};
 
 import { startKeyboardListener } from "./lib/keyboardListener.js";
@@ -52,7 +56,9 @@ const setPlayer = (player) => {
   }
 }
 
-
+/**
+ * Keyboard listener
+ */
 const listener = await startKeyboardListener({
   devicePath: process.platform === "linux" ? config.keyboardDevice || process.env.KEYBOARD_DEVICE : undefined,
 
@@ -61,7 +67,7 @@ const listener = await startKeyboardListener({
       const state = store.getState();
 
       if (e.key === "ESCAPE" && e.state === "DOWN") {
-        store.dispatch({type: PRESS_ESC});
+        store.dispatch({ type: PRESS_ESC });
       }
       const { phoneIsActive } = state;
       if (e.state === 'UP' && reverseKeysMap[e.key]) {
@@ -71,23 +77,23 @@ const listener = await startKeyboardListener({
           case 'HANGON':
             if (state.phoneIsActive) {
               console.log('ça raccroche');
-              store.dispatch({type: SET_PHONE_IS_ACTIVE, payload: false});
+              store.dispatch({ type: SET_PHONE_IS_ACTIVE, payload: false });
             } else {
               console.log('ça décroche')
-              store.dispatch({type: SET_PHONE_IS_ACTIVE, payload: true});
+              store.dispatch({ type: SET_PHONE_IS_ACTIVE, payload: true });
             }
             break;
           case 'PLAYMODE':
-            store.dispatch({type: PRESS_PLAY});
+            store.dispatch({ type: PRESS_PLAY });
             break;
           case 'RECMODE':
-            store.dispatch({type: PRESS_REC});
+            store.dispatch({ type: PRESS_REC });
             break;
           case 'REPLAYMODE':
-            store.dispatch({type: PRESS_REPLAY});
+            store.dispatch({ type: PRESS_REPLAY });
             break;
           case 'DELETE':
-            store.dispatch({type: PRESS_DELETE});
+            store.dispatch({ type: PRESS_DELETE });
             break;
           default:
             break;
@@ -98,4 +104,81 @@ const listener = await startKeyboardListener({
   },
 });
 
+
+/**
+ * Web server
+ */
+const app = express();
+const PORT = Number(process.env.PORT ?? 3000);
+const HOST = process.env.HOST ?? '127.0.0.1';
+const SHOULD_OPEN_BROWSER = process.env.OPEN_BROWSER !== 'false';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+/**
+ * GET /api/getState
+ * Retourne l'état courant de l'application.
+ */
+app.get('/api/getState', (_request, response) => {
+  response.json({
+    ok: true, state: {
+      phoneMode: store.getState().phoneMode,
+      phoneStatus: store.getState().phoneStatus,
+    }
+  })
+  // response.json({ ok: true, state });
+});
+
+/**
+ * POST /api/sendAction
+ * Corps JSON attendu :
+ * {
+ *   "type": Action type,
+ *   "payload": {}
+ * }
+ */
+app.post('/api/sendAction', (request, response) => {
+  const { type, payload = {} } = request.body ?? {};
+  store.dispatch({type})
+  return response.json({ ok: true });
+});
+
+app.use((error, _request, response, _next) => {
+  console.error(error);
+  response.status(500).json({
+    ok: false,
+    error: 'Erreur interne du serveur.'
+  });
+});
+
+const server = app.listen(PORT, HOST, () => {
+  const url = `http://${HOST}:${PORT}`;
+  console.log(`Serveur disponible sur ${url}`);
+
+  if (!SHOULD_OPEN_BROWSER) {
+    console.log('Ouverture automatique du navigateur désactivée.');
+    return;
+  }
+
+  setTimeout(() => {
+    try {
+      openBrowserInKioskMode(url);
+    } catch (error) {
+      console.error(`Impossible d'ouvrir automatiquement le navigateur : ${error.message}`);
+      console.error(`Ouvre manuellement cette adresse : ${url}`);
+    }
+  }, 500);
+});
+
+function shutdown(signal) {
+  console.log(`\nSignal ${signal} reçu, arrêt du serveur...`);
+  server.close(() => process.exit(0));
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.stdin.resume();

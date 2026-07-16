@@ -1,0 +1,56 @@
+
+* {
+  box-sizing: border-box;
+}
+.buttons-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: stretch;
+}
+.buttons-container button {
+  flex: 1;
+  min-width: 49%;
+  height: 50%;
+  font-size: 6em;
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.buttons-container button#play-btn,
+.buttons-container button#replay-btn {
+  background: #8cbb53;
+}
+.buttons-container button#play-btn.is-active,
+.buttons-container button#replay-btn.is-active {
+  background: #267841;
+}
+
+.buttons-container button#rec-btn {
+  background: #5380bb;
+}
+.buttons-container button#rec-btn.is-active {
+  background: #2c4464;
+}
+
+.buttons-container button#del-btn {
+  background: #7f1520;
+}
+.buttons-container button.is-active {
+  background: black;
+  color: white;
+}
+.buttons-container button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}

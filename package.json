@@ -16,6 +16,7 @@
     "@huggingface/transformers": "^4.2.0",
     "cmake-js": "^8.0.0",
     "colors": "^1.4.0",
+    "express": "^5.2.1",
     "front-matter": "^4.0.2",
     "fs-extra": "^11.3.5",
     "get-audio-duration": "^4.0.1",
