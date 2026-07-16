@@ -302,6 +302,7 @@ store.subscribe(async () => {
 
         store.dispatch({ type: SET_ACTIVE_RECORDING_FOLDER_NAME, payload: folderName })
         store.dispatch({ type: CREATE_STORY, payload: metadata });
+        console.log('create recording', `stories/${folderName}/audio.wav`);
         const recorder = createRecording(`stories/${folderName}/audio.wav`);
         store.dispatch({ type: SET_RECORDER, payload: recorder });
       })
@@ -401,7 +402,7 @@ store.subscribe(async () => {
     setTimeout(async () => {
       console.log('stopper le recorder');
       if (newState.recorder) {
-        console.log('je stoppe le recorder');
+        console.log('je stoppe le recorder', newState.recorder);
         await newState.recorder.stop();
       } else {
         console.log(newState);
