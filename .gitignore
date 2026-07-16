@@ -2,5 +2,5 @@
 node_modules
 stories/*
 models/*
-index.html
+/index.html
 config.json

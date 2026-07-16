@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Murmures</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="rows-container">
+      <div class="row hangup-row is-active">
+        <button data-action="HANGON" id="hangup">
+          <span class="icon-container"> ☎ </span>
+          <span class="label-container"> Décrocher </span>
+        </button>
+      </div>
+      <div class="row buttons-container">
+        <button data-action="PRESS_PLAY" id="play-btn">
+          <span class="icon-container"> ▶ </span>
+          <span class="label-container"> Jouer </span>
+        </button>
+        <button data-action="PRESS_REC" id="rec-btn">
+          <span class="icon-container"> ⏺ </span>
+          <span class="label-container"> Enregistrer </span>
+        </button>
+        <button data-action="PRESS_REPLAY" id="replay-btn">
+          <span class="icon-container"> ⬿ </span>
+          <span class="label-container"> Réécouter </span>
+        </button>
+        <button data-action="PRESS_DELETE" id="del-btn">
+          <span class="icon-container"> 🗑 </span>
+          <span class="label-container"> Supprimer </span>
+        </button>
+      </div>
+    </div>
+
+    <div id="error"></div>
+  </body>
+</html>

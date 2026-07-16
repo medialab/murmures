@@ -129,13 +129,6 @@ app.get('/api/getState', (_request, response) => {
   response.json({
     ok: true,
     state,
-    // state: {
-    //   phoneIsActive,
-    //   phoneMode,
-    //   phoneStatus,
-    //   listenedStoryId,
-    //   lastestRecordedStoryId
-    // }
   })
   // response.json({ ok: true, state });
 });
