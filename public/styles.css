@@ -65,6 +65,8 @@ button {
   border: 1px solid white;
 }
 
+* { cursor: none!important; }
+
 .hangup-row:not(.is-active) button {
   font-size: 5vh;
 }
