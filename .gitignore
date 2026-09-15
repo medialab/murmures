@@ -4,3 +4,5 @@ stories/*
 models/*
 /index.html
 config.json
+resources/fonts
+resources/*.png

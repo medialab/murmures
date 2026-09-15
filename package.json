@@ -6,7 +6,7 @@
     "start": "node main.js",
     "dev": "nodemon main.js --ignore stories",
     "html": "node makeHTML.js",
-    "serve": "live-server"
+    "dev-web": "concurrently \"live-server\" \"nodemon makeHTML.js --ignore index.html\""
   },
   "author": "Robin de Mourat",
   "type": "module",
@@ -16,6 +16,7 @@
     "@huggingface/transformers": "^4.2.0",
     "cmake-js": "^8.0.0",
     "colors": "^1.4.0",
+    "concurrently": "^10.0.5",
     "express": "^5.2.1",
     "front-matter": "^4.0.2",
     "fs-extra": "^11.3.5",
